@@ -1,6 +1,6 @@
 import tkinter as tk
-from vistas import vistaPrincipal
-from vistas import vistaServicios
+from . import vistaPrincipal
+from . import vistaServicios
 
 class InicioApp:
     def __init__(self, ventana):
@@ -23,12 +23,14 @@ class InicioApp:
     def abrir_gestionar_clientes(self):
         if self.clientes_ventana is None or not self.clientes_ventana.winfo_exists():  # Verificar si la ventana ya está abierta
             self.ventana.withdraw()  # Ocultar ventana actual
-            vistaPrincipal.iniciar_ventana_clientes(self.ventana, self.mostrar_ventana_inicio)
+            # Guardar la referencia de la ventana creada para poder comprobar su estado y evitar duplicados
+            self.clientes_ventana = vistaPrincipal.iniciar_ventana_clientes(self.ventana, self.mostrar_ventana_inicio)
 
     def abrir_gestionar_servicios(self):
         if self.servicios_ventana is None or not self.servicios_ventana.winfo_exists():  # Verificar si la ventana ya está abierta
             self.ventana.withdraw()  # Ocultar ventana actual
-            vistaServicios.iniciar_ventana_servicios(self.ventana, self.mostrar_ventana_inicio)
+            # Guardar la referencia de la ventana creada para poder comprobar su estado y evitar duplicados
+            self.servicios_ventana = vistaServicios.iniciar_ventana_servicios(self.ventana, self.mostrar_ventana_inicio)
 
     def mostrar_ventana_inicio(self):
         self.ventana.deiconify()  # Mostrar ventana de inicio nuevamente

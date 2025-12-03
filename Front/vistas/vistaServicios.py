@@ -1,18 +1,19 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
-from controladores.peticionesServicios import PeticionesServicios
-from vistas.tablaServicios import Tabla
+from ..controladores.peticionesServicios import PeticionesServicios
+from .tablaServicios import Tabla
 from functools import partial
-from controladores.validaciones import Validaciones
+from ..controladores.validaciones import Validaciones
 import threading
-from controladores import hilo
+from ..controladores import hilo
 
 
 
 class ServiciosApp:
-    def __init__(self, ventana):
+    def __init__(self, ventana, volver_callback):
         self.ventana = ventana
+        self.volver_callback = volver_callback
         self.ventana.title("Servicios - Lavelopues S.A.S.")
         self.ventana.geometry('600x400')
 
@@ -83,6 +84,9 @@ class ServiciosApp:
 
         self.bntConsultar = tk.Button(self.frame, text="Consultar Servicios", command=partial(self.accion_buscar_boton, self.txtNombreServicio, self.txtCedulaCliente, self.txtDescripcion,self.txtValor,self.txtId, self.tabla))
         self.bntConsultar.grid(row=11, column=3, pady=20, padx=10, sticky='ew')
+
+        self.btnVolver = tk.Button(self.frame, text="Volver a Inicio", command=self.volver_callback)
+        self.btnVolver.grid(row=12, column=0, columnspan=4, pady=10, sticky='ew')
 
         self.txtCedulaCliente.bind('<KeyRelease>', Validaciones.mostrar_advertencia_cedula_cliente)
 
@@ -268,21 +272,15 @@ class ServiciosApp:
 
 
 
-# Método principal para iniciar la ventana de servicios
-def iniciar_ventana_servicios():
-    ventana = tk.Tk()
-    app = ServiciosApp(ventana)
-    ventana.mainloop()
-
-
 def iniciar_ventana_servicios(ventana_principal, callback_volver_inicio):
     ventana_servicios = tk.Toplevel(ventana_principal)
-    app = ServiciosApp(ventana_servicios)
 
     # Detectar cierre de ventana
     def volver_a_inicio():
         ventana_servicios.withdraw()
         callback_volver_inicio()  # Mostrar ventana de inicio nuevamente
 
+    app = ServiciosApp(ventana_servicios, volver_a_inicio)
+
     ventana_servicios.protocol("WM_DELETE_WINDOW", volver_a_inicio)
-    ventana_servicios.mainloop()
+    return ventana_servicios

@@ -1,18 +1,19 @@
 import tkinter as tk
 from tkinter import ttk
+from functools import partial
 import requests
 from tkinter import messagebox
-from controladores.peticiones import Peticiones
-from vistas.tabla import Tabla
-from controladores.validaciones import Validaciones
-from functools import partial
-from controladores import hilo
+from ..controladores.peticiones import Peticiones
+from .tabla import Tabla
+from ..controladores.validaciones import Validaciones
+from ..controladores import hilo
 import threading
 
 
 class LavelopuesApp:
-    def __init__(self, ventana):
+    def __init__(self, ventana, volver_callback):
         self.ventana = ventana
+        self.volver_callback = volver_callback
         self.ventana.title("Lavelopues S.A.S.")
         self.ventana.geometry('500x390')
 
@@ -85,6 +86,9 @@ class LavelopuesApp:
 
         self.bntConsultar = tk.Button(self.frame, text="Consultar Clientes", command=partial(self.accion_buscar_boton, self.txtNombre, self.txtApellido, self.txtCedula, self.txtTelefono, self.txtCorreo,self.txtId, self.tabla))
         self.bntConsultar.grid(row=17, column=3, pady=20, padx=10, sticky='ew')
+
+        self.btnVolver = tk.Button(self.frame, text="Volver a Inicio", command=self.volver_callback)
+        self.btnVolver.grid(row=18, column=0, columnspan=4, pady=10, sticky='ew')
 
 
         self.txtNombre.bind('<KeyRelease>', Validaciones.mostrar_advertencia_nombre)
@@ -267,12 +271,13 @@ class LavelopuesApp:
  
 def iniciar_ventana_clientes(ventana_principal, callback_volver_inicio):
     ventana_clientes = tk.Toplevel(ventana_principal)
-    app = LavelopuesApp(ventana_clientes)
-
+    
     # Detectar cierre de ventana
     def volver_a_inicio():
         ventana_clientes.withdraw()
         callback_volver_inicio()  # Mostrar ventana de inicio nuevamente
 
+    app = LavelopuesApp(ventana_clientes, volver_a_inicio)
+
     ventana_clientes.protocol("WM_DELETE_WINDOW", volver_a_inicio)
-    ventana_clientes.mainloop()
+    return ventana_clientes

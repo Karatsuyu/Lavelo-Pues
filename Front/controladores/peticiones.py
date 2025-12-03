@@ -1,10 +1,10 @@
 import requests
 from tkinter import messagebox
-from controladores.hilo import guardar_datos_en_archivo_hilo  # Importa la función
+from .hilo import guardar_datos_en_archivo_hilo  # Importa la función
 
 
 #from .validaciones import Validaciones
-from vistas import vistaPrincipal
+from ..vistas import vistaPrincipal
 import threading
 
 import requests
